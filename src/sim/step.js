@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { updateCombat } from './combat.js';
 
 function movePlayer(state, input, dt) {
   const p = state.player;
@@ -20,5 +21,6 @@ export function step(state, input, dt, rng) {
   dt = Math.min(Math.max(dt, 0), CONFIG.maxDt);
   state.events = [];
   state.time += dt;
-  movePlayer(state, input, dt);
+  const moving = movePlayer(state, input, dt);
+  updateCombat(state, dt, rng, moving);
 }
