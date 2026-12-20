@@ -74,3 +74,20 @@ export function createState(seed = 1) {
     nextId,
   };
 }
+
+// Açılış ve yükseltme alanları. Görünmesi için requires'taki her şey açık olmalı.
+const up = (key, x, z, requires = []) => ({ id: 'up-' + key, kind: 'upgrade', key, x, z, requires });
+const un = (key, x, z, requires = []) => ({ id: key, kind: 'unlock', key, x, z, requires });
+export const PADS = Object.freeze([
+  un('sawmill', -7, 0),
+  un('plankCounter', 0, 8, ['sawmill']),
+  un('grill', 7, 0, ['sawmill']),
+  un('meatCounter', 6, 8, ['grill']),
+  un('lumberjack', -11, -4, ['sawmill']),
+  un('hunter', 11, -4, ['meatCounter']),
+  un('cashier', 2.5, 10.5, ['plankCounter']),
+  un('zone2', 0, -24, ['hunter']),
+  up('axe', -6, -3), up('bag', -2, -3), up('boots', 2, -3), up('health', 6, -3),
+  up('sawmill', -4.5, 0, ['sawmill']), up('grill', 4.5, 0, ['grill']),
+  up('priceLog', -3.5, 6.5), up('pricePlank', 2.5, 6.5, ['plankCounter']), up('priceMeat', 8.5, 6.5, ['meatCounter']),
+]);
