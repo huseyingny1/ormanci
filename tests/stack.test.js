@@ -19,8 +19,9 @@ test('takeLast removes topmost matching item', () => {
   assert.equal(count(s, 'log'), 2);
 });
 
-test('capacity grows 4 per bag level', () => {
+test('capacity starts at 30 and grows 4 per bag level', () => {
+  assert.equal(capacity(createState(1)), 30);
   const st = createState(1);
   st.upgrades.bag = 2;
-  assert.equal(capacity(st), 16);
+  assert.equal(capacity(st), 38);
 });

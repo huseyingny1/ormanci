@@ -102,15 +102,17 @@ function makeCharacter(assets, key, withAxe) {
       if (key === stackKey) return;
       stackKey = key;
       stack.clear();
-      let y = 0;
-      for (const it of items) {
+      // İki sıra halinde: 30 eşya sırtta 3 metreyi geçmesin.
+      const y = [0, 0];
+      items.forEach((it, i) => {
+        const col = i % 2;
         const m = instance(assetsRef[it]);
-        m.position.y = y;
+        m.position.set(0, y[col], -0.26 * col);
         if (it === 'log') m.rotation.y = Math.PI / 2;
         m.traverse(o => { o.castShadow = false; });
         stack.add(m);
-        y += ITEM_H[it];
-      }
+        y[col] += ITEM_H[it];
+      });
     },
   };
 }

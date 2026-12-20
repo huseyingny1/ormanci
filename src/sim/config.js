@@ -1,7 +1,7 @@
 // Tüm oyun ayarları tek yerde.
 export const CONFIG = Object.freeze({
   maxDt: 0.05,
-  player: { speed: 4, hp: 100, regen: 5, respawn: 3, attackInterval: 0.4, reach: 1.6, stackBase: 8 },
+  player: { speed: 4, hp: 100, regen: 5, respawn: 3, attackInterval: 0.4, reach: 1.6, stackBase: 30 },
   items: { log: 2, rawMeat: 0, cookedMeat: 12 },
   tree: { hp: 3, regrow: 8 },
   bear: {
