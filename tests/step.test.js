@@ -5,10 +5,13 @@ import { step } from '../src/sim/step.js';
 import { makeRng } from '../src/sim/rng.js';
 import { CONFIG } from '../src/sim/config.js';
 
-test('createState has 36 trees and 6 bears, zone2 trees locked out', () => {
+test('trees grow on the left, many bears roam on the right', () => {
   const s = createState(1);
   assert.equal(s.trees.length, 36);
-  assert.equal(s.bears.length, 6);
+  assert.equal(s.bears.filter(b => b.zone === 1).length, 8);
+  assert.equal(s.bears.filter(b => b.zone === 2).length, 6);
+  assert.ok(s.trees.every(t => t.x < -1));
+  assert.ok(s.bears.every(b => b.x > 1));
   assert.equal(s.unlocks.zone2, false);
   assert.equal(s.money, 0);
   assert.equal(s.counters.log.built, true);

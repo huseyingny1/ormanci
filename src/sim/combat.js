@@ -103,7 +103,7 @@ function updateBear(state, b, dt, rng) {
   } else {
     if (Math.hypot(b.tx - b.x, b.tz - b.z) < 0.3) {
       const a = rng() * Math.PI * 2, r = rng() * 5;
-      const zb = LAYOUT.zones[b.zone];
+      const zb = LAYOUT.bearAreas[b.zone];
       b.tx = Math.min(zb.maxX, Math.max(zb.minX, b.homeX + Math.cos(a) * r));
       b.tz = Math.min(zb.maxZ, Math.max(zb.minZ, b.homeZ + Math.sin(a) * r));
     }

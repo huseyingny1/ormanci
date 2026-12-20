@@ -195,6 +195,17 @@ export function createSync(scene, assets, seed = 1) {
     fence.add(f);
   }
   scene.add(fence);
+  // Ormanın iki yanı: tabelalar.
+  for (const [text, x, color] of [['Ağaçlar', -7, '#3f7d32'], ['Ayılar', 7, '#8a3b22']]) {
+    const sign = makeLabel(256, 80, 2.2);
+    sign.draw(text, (g, w, h) => {
+      pill(g, 4, 4, w - 8, h - 8, 34, color);
+      g.fillStyle = '#fff'; g.font = `800 44px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, w / 2, h / 2 + 2);
+    });
+    sign.sprite.position.set(x, 2.2, -6.5);
+    scene.add(sign.sprite);
+  }
 
   // Ağaçlar
   const trees = new Map();

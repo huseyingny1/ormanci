@@ -81,6 +81,13 @@ test('player death clears stack and respawns at camp after 3s with full hp', () 
   assert.equal(s.player.z, 0);
 });
 
+test('wandering bears stay on the bear side', () => {
+  const s = createState(1);
+  s.player.x = 0; s.player.z = 10;
+  run(s, 60);
+  assert.ok(s.bears.every(b => b.x >= 2 - 1e-9));
+});
+
 test('zone2 bears do nothing while locked', () => {
   const s = createState(1);
   s.trees = [];

@@ -12,10 +12,20 @@ export const LAYOUT = Object.freeze({
   machines: {
     grill: { x: 6, z: 0, input: { x: 8.5, z: 0 }, output: { x: 6, z: 2.2 } },
   },
+  // Her bölgede sol taraf ağaç, sağ taraf ayı.
   zones: {
     1: { minX: -14, maxX: 14, minZ: -22, maxZ: -8 },
     2: { minX: -14, maxX: 14, minZ: -40, maxZ: -26 },
   },
+  treeAreas: {
+    1: { minX: -14, maxX: -2, minZ: -22, maxZ: -8 },
+    2: { minX: -14, maxX: -2, minZ: -40, maxZ: -26 },
+  },
+  bearAreas: {
+    1: { minX: 2, maxX: 14, minZ: -22, maxZ: -8 },
+    2: { minX: 2, maxX: 14, minZ: -40, maxZ: -26 },
+  },
+  bearCount: { 1: 8, 2: 6 },
 });
 
 function scatter(rng, zone, count, minGap, taken) {
@@ -37,11 +47,10 @@ export function createState(seed = 1) {
   let nextId = 1;
   const trees = [], bears = [];
   for (const zone of [1, 2]) {
-    const taken = [];
-    for (const p of scatter(rng, LAYOUT.zones[zone], 18, 2.4, taken)) {
+    for (const p of scatter(rng, LAYOUT.treeAreas[zone], 18, 2.2, [])) {
       trees.push({ id: nextId++, x: p.x, z: p.z, zone, hp: CONFIG.tree.hp, regrowT: 0 });
     }
-    for (const p of scatter(rng, LAYOUT.zones[zone], 3, 1.5, taken)) {
+    for (const p of scatter(rng, LAYOUT.bearAreas[zone], LAYOUT.bearCount[zone], 2.5, [])) {
       bears.push({
         id: nextId++, x: p.x, z: p.z, zone, hp: CONFIG.bear[zone].hp, mode: 'wander',
         tx: p.x, tz: p.z, attackT: 0, respawnT: 0, homeX: p.x, homeZ: p.z,
