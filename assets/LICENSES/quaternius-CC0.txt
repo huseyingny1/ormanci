@@ -1,0 +1,9 @@
+Quaternius low-poly packs (https://quaternius.com) — CC0 1.0 Universal (public domain).
+Files: player.glb (Modular Men/Worker), worker.glb (Modular Men/Farmer), customer1.glb (Modular Men/Casual),
+customer2.glb (Modular Women/Casual), tree1.glb (Nature/CommonTree_1), tree2.glb (Nature/PineTree_1),
+stump.glb (Nature/TreeStump), log.glb (Survival/WoodLog), sawmill.glb (Medieval Village/Sawmill),
+grill.glb (Modular Dungeon/Woodfire), meat.glb (RPG Items/ChickenLeg), counter.glb (Medieval Village/MarketStand_1),
+coin.glb (Modular Dungeon/Bag_Coins), axe.glb (Medieval Weapons/Axe_Small), fence.glb (Medieval Village/Fence),
+rock.glb (Medieval Village/Rock_2), bush.glb (Nature/Bush_1), grass.glb (Crops/Grass_3).
+Downloaded from the GLB mirror at https://github.com/trebeljahr/quaternius-showcase (public/glb/).
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
