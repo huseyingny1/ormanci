@@ -9,14 +9,13 @@ const MODELS = {
   customer: { file: 'customer1.glb', height: 1.7 },
   customer2: { file: 'customer2.glb', height: 1.65 },
   bear: { file: 'bear.glb', height: 1.5 },
-  tree: { file: 'tree1.glb', height: 4.6 },
-  tree2: { file: 'tree2.glb', height: 5.2 },
+  tree: { file: 'tree1.glb', height: 3.6 },
+  tree2: { file: 'tree2.glb', height: 4.0 },
   stump: { file: 'stump.glb', height: 0.5 },
   log: { file: 'log.glb', length: 0.7 },
   sawmill: { file: 'sawmill.glb', height: 2.8 },
-  grill: { file: 'grill.glb', height: 0.7 },
+  grill: { file: 'grill.glb', height: 1.0 },
   cookedMeat: { file: 'meat.glb', length: 0.4 },
-  counter: { file: 'counter.glb', height: 2.6 },
   coin: { file: 'coin.glb', height: 0.45 },
   axe: { file: 'axe.glb', height: 0.75 },
   fence: { file: 'fence.glb', length: 2 },
@@ -51,6 +50,20 @@ const FALLBACKS = {
 // Kodla yapılan eşyalar (modeli olmayanlar).
 const BUILT = {
   plank: () => new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.22), mat(0xe2b77a)),
+  // Açık tezgâh: üstündeki mallar yukarıdan görünsün.
+  counter: () => {
+    const g = new THREE.Group();
+    const wood = mat(0x9a6a3e), dark = mat(0x6e4826);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.14, 1.1), wood); top.position.y = 0.88;
+    const front = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.8, 0.1), dark); front.position.set(0, 0.42, 0.5);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.8, 0.1), dark); back.position.set(0, 0.42, -0.5);
+    for (const x of [-1.15, 1.15]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.1, 0.12), dark); post.position.set(x, 1.05, 0.5); g.add(post);
+    }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.35, 0.08), mat(0xd94f3d)); sign.position.set(0, 2.05, 0.5);
+    g.add(top, front, back, sign);
+    return g;
+  },
   rawMeat: () => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), mat(0xc8454a));
     m.scale.set(1.3, 0.6, 1);
