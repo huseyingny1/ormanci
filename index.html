@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ormancı</title>
 <meta name="claude:search" content="Ormancı, telefonda oynanan 3D bir ağaç kesme ve dükkân işletme oyunu. Baltayla ağaç kesip ayı avlıyorsun, odun ve eti sırtında taşıyıp testere ve ızgarada işliyor, tezgâhlarda müşterilere satıyorsun. Kazandığın parayla yeni makineler, işçiler ve yükseltmeler açılıyor. Reklamlarda görülen idle tycoon ve kaynak toplama oyunlarına benzer.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e7d32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ormancı">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
@@ -77,5 +85,8 @@
   </div>
 </div>
 <script type="module" src="src/main.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>
