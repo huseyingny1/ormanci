@@ -1,6 +1,6 @@
 import { LAYOUT } from './state.js';
 import { hitTree, hitBear } from './combat.js';
-import { depositToMachine } from './production.js';
+import { depositToMachine, depositToCounter } from './production.js';
 
 const SPEED = 3, CAP = 5, HIT_EVERY = 0.6, REACH = 1.2;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -18,9 +18,9 @@ function moveTo(w, tx, tz, dt, stopAt) {
 // Oduncu ve avcı: hedefe git, vur, dolunca makineye taşı.
 function gatherer(state, w, dt, cfg) {
   if (w.mode === 'deliver') {
-    const L = LAYOUT.machines[cfg.machine];
-    if (moveTo(w, L.input.x, L.input.z, dt, 0.4) <= 0.4) {
-      depositToMachine(state, cfg.machine, w.stack);
+    const to = cfg.dropAt();
+    if (moveTo(w, to.x, to.z, dt, 0.4) <= 0.4) {
+      cfg.deliver(state, w.stack);
       w.mode = 'seek';
     }
     return;
@@ -45,13 +45,15 @@ function gatherer(state, w, dt, cfg) {
 
 const KINDS = {
   lumberjack: {
-    machine: 'sawmill',
+    dropAt: () => LAYOUT.counters.log.drop,
+    deliver: (s, stack) => depositToCounter(s, 'log', stack),
     list: s => s.trees,
     alive: t => t.hp > 0,
     hit: (s, t, w) => hitTree(s, t, w.stack, CAP),
   },
   hunter: {
-    machine: 'grill',
+    dropAt: () => LAYOUT.machines.grill.input,
+    deliver: (s, stack) => depositToMachine(s, 'grill', stack),
     list: s => s.bears,
     alive: b => b.mode !== 'dead',
     hit: (s, b, w) => hitBear(s, b, 2 + Math.floor(s.upgrades.axe / 2), w.stack, CAP),
@@ -61,7 +63,7 @@ const KINDS = {
 export function updateWorkers(state, dt) {
   for (const w of state.workers) {
     if (w.type === 'cashier') {
-      const r = LAYOUT.counters.plank.register;
+      const r = LAYOUT.counters[w.counter].register;
       moveTo(w, r.x, r.z, dt, 0);
     } else gatherer(state, w, dt, KINDS[w.type]);
   }

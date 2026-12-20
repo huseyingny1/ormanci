@@ -2,9 +2,10 @@ import { CONFIG } from './config.js';
 import { createState, LAYOUT } from './state.js';
 import { addWorker } from './economy.js';
 
-const VERSION = 1;
-const ITEMS = new Set(['log', 'plank', 'rawMeat', 'cookedMeat']);
+const VERSION = 2;
+const ITEMS = new Set(['log', 'rawMeat', 'cookedMeat']);
 const WORKER_TYPES = new Set(['lumberjack', 'hunter', 'cashier']);
+const COUNTERS = new Set(['log', 'meat']);
 
 export function serialize(s) {
   return JSON.stringify({
@@ -16,7 +17,8 @@ export function serialize(s) {
     machines: Object.fromEntries(Object.entries(s.machines).map(([k, m]) => [k, { built: m.built, input: m.input, output: m.output }])),
     counters: Object.fromEntries(Object.entries(s.counters).map(([k, c]) => [k, { built: c.built, stock: c.stock }])),
     stack: s.player.stack,
-    workers: s.workers.map(w => w.type),
+    workers: s.workers.map(w => (w.counter ? { type: w.type, counter: w.counter } : { type: w.type })),
+    cash: s.cashPiles.filter(p => p.amount > 0),
   });
 }
 
@@ -46,8 +48,14 @@ function overlay(s, d) {
     Object.assign(s.counters[k], { built: k === 'log' || c.built === true, stock: c.stock });
   }
   s.player.stack = (Array.isArray(d.stack) ? d.stack : []).filter(i => ITEMS.has(i));
-  for (const t of Array.isArray(d.workers) ? d.workers : []) {
-    if (WORKER_TYPES.has(t)) addWorker(s, t, LAYOUT.spawn.x, LAYOUT.spawn.z);
+  for (const w of Array.isArray(d.workers) ? d.workers : []) {
+    if (!WORKER_TYPES.has(w?.type)) continue;
+    if (w.type === 'cashier' && !COUNTERS.has(w.counter)) continue;
+    addWorker(s, w.type, LAYOUT.spawn.x, LAYOUT.spawn.z, w.type === 'cashier' ? { counter: w.counter } : {});
+  }
+  for (const c of Array.isArray(d.cash) ? d.cash : []) {
+    if (!COUNTERS.has(c?.counter) || !num(c.amount)) throw new Error('bad cash');
+    s.cashPiles.push({ counter: c.counter, amount: c.amount });
   }
   return s;
 }

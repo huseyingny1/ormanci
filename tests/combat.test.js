@@ -34,6 +34,7 @@ test('moving player does not attack', () => {
 
 test('bear hp10 dies after 10 hits at axe 0 and drops 2 rawMeat', () => {
   const s = createState(1);
+  s.machines.grill.built = true;
   s.trees = [];
   const b = bearAt(s, 0, -12);
   s.player.x = 1; s.player.z = -12;
@@ -89,4 +90,25 @@ test('zone2 bears do nothing while locked', () => {
   assert.equal(s.player.hp, 100);
   assert.equal(b.x, 0);
   assert.equal(b.hp, 25);
+});
+
+test('saw fells a whole tree in one hit', () => {
+  const s = createState(1);
+  s.bears = [];
+  s.unlocks.saw = true;
+  const t = s.trees[0];
+  s.player.x = t.x + 1; s.player.z = t.z;
+  run(s, 0.45);
+  assert.deepEqual(s.player.stack, ['log', 'log', 'log']);
+});
+
+test('bears drop no meat before the grill exists', () => {
+  const s = createState(1);
+  s.trees = [];
+  s.upgrades.axe = 9;
+  const b = bearAt(s, 0, -12);
+  s.player.x = 1; s.player.z = -12;
+  run(s, 0.45);
+  assert.equal(b.mode, 'dead');
+  assert.deepEqual(s.player.stack, []);
 });

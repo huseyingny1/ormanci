@@ -2,7 +2,8 @@ import { CONFIG } from './config.js';
 import { LAYOUT } from './state.js';
 import { capacity, pushItem } from './stack.js';
 
-export const axeDamage = state => 1 + state.upgrades.axe;
+export const axeDamage = state => (1 + state.upgrades.axe) * (state.unlocks.saw ? 2 : 1);
+export const treeDamage = state => (state.unlocks.saw ? CONFIG.tree.hp : 1);
 export const maxHp = state => CONFIG.player.hp + 25 * state.upgrades.health;
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -17,11 +18,12 @@ function moveToward(e, tx, tz, speed, dt, stopAt = 0) {
   return d - s;
 }
 
-// Ağaca bir vuruş: odun yığına girer. Yer yoksa vurmaz.
-export function hitTree(state, tree, stack, cap) {
+// Ağaca bir vuruş: her can puanı bir odun. Yer yoksa vurmaz.
+export function hitTree(state, tree, stack, cap, dmg = 1) {
   if (tree.hp <= 0 || stack.length >= cap) return false;
-  tree.hp--;
-  stack.push('log');
+  const n = Math.min(dmg, tree.hp, cap - stack.length);
+  tree.hp -= n;
+  for (let i = 0; i < n; i++) stack.push('log');
   state.events.push({ type: 'chop', x: tree.x, z: tree.z, id: tree.id });
   if (tree.hp <= 0) tree.regrowT = CONFIG.tree.regrow;
   return true;
@@ -35,8 +37,11 @@ export function hitBear(state, bear, dmg, stack, cap) {
   if (bear.hp <= 0) {
     bear.mode = 'dead';
     bear.respawnT = CONFIG.bear.respawn;
-    for (let i = 0; i < CONFIG.bear[bear.zone].drop; i++) pushItem(stack, 'rawMeat', cap);
-    state.events.push({ type: 'drop', x: bear.x, z: bear.z, id: bear.id });
+    // Izgara yokken et düşmez: çiğ eti koyacak yer olmazdı.
+    if (state.machines.grill.built) {
+      for (let i = 0; i < CONFIG.bear[bear.zone].drop; i++) pushItem(stack, 'rawMeat', cap);
+      state.events.push({ type: 'drop', x: bear.x, z: bear.z, id: bear.id });
+    }
   }
   return true;
 }
@@ -65,7 +70,7 @@ function updatePlayerAttack(state, dt, moving) {
   if (p.attackT + 1e-9 < CONFIG.player.attackInterval) return;
   p.attackT -= CONFIG.player.attackInterval;
   if (bear) hitBear(state, bear, axeDamage(state), p.stack, cap);
-  else hitTree(state, tree, p.stack, cap);
+  else hitTree(state, tree, p.stack, cap, treeDamage(state));
 }
 
 function updateBear(state, b, dt, rng) {
@@ -80,8 +85,9 @@ function updateBear(state, b, dt, rng) {
   }
   const alive = p.deadT <= 0;
   const d = dist(b, p);
-  if (b.mode === 'wander' && alive && d <= cfg.aggro) b.mode = 'chase';
-  if (b.mode === 'chase' && (!alive || d > cfg.aggro * 1.5)) b.mode = 'wander';
+  if (b.mode === 'wander' && alive && d <= cfg.aggro && p.z <= -6) b.mode = 'chase';
+  const inCamp = p.z > -6;
+  if (b.mode === 'chase' && (!alive || d > cfg.aggro * 1.5 || inCamp)) b.mode = 'wander';
 
   if (b.mode === 'chase') {
     moveToward(b, p.x, p.z, cfg.speed, dt, cfg.reach * 0.8);
@@ -97,8 +103,9 @@ function updateBear(state, b, dt, rng) {
   } else {
     if (Math.hypot(b.tx - b.x, b.tz - b.z) < 0.3) {
       const a = rng() * Math.PI * 2, r = rng() * 5;
-      b.tx = b.homeX + Math.cos(a) * r;
-      b.tz = b.homeZ + Math.sin(a) * r;
+      const zb = LAYOUT.zones[b.zone];
+      b.tx = Math.min(zb.maxX, Math.max(zb.minX, b.homeX + Math.cos(a) * r));
+      b.tz = Math.min(zb.maxZ, Math.max(zb.minZ, b.homeZ + Math.sin(a) * r));
     }
     moveToward(b, b.tx, b.tz, cfg.speed * 0.4, dt);
   }

@@ -4,8 +4,9 @@ import { capacity, pushItem, takeLast } from './stack.js';
 import { sellPrice, machineInterval } from './economy.js';
 
 const ZONE_R = 1.2, CASH_R = 1.5;
-const MACHINE_IO = { sawmill: ['log', 'plank'], grill: ['rawMeat', 'cookedMeat'] };
-const COUNTER_ITEM = { log: 'log', plank: 'plank', meat: 'cookedMeat' };
+const MACHINE_IO = { grill: ['rawMeat', 'cookedMeat'] };
+const COUNTER_ITEM = { log: 'log', meat: 'cookedMeat' };
+const CASHIER = { log: 'cashierLog', meat: 'cashierMeat' };
 const MACHINE_OUT_CAP = 40;
 
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.z - b.z) <= r;
@@ -16,6 +17,14 @@ export function depositToMachine(state, key, stack) {
   let n = 0;
   while (takeLast(stack, inItem)) n++;
   state.machines[key].input += n;
+  return n;
+}
+
+// Yığındaki uygun malları tezgâha, yer kaldıkça koyar.
+export function depositToCounter(state, key, stack) {
+  const c = state.counters[key];
+  let n = 0;
+  while (c.stock < CONFIG.counterCap && takeLast(stack, COUNTER_ITEM[key])) { c.stock++; n++; }
   return n;
 }
 
@@ -88,7 +97,7 @@ function updateCustomers(state, dt, rng) {
       }
     }
 
-    const cashierOrPlayer = state.unlocks.cashier || (p.deadT <= 0 && near(p, L.register, ZONE_R));
+    const cashierOrPlayer = state.unlocks[CASHIER[key]] || (p.deadT <= 0 && near(p, L.register, ZONE_R));
     queue.forEach((c, slot) => {
       const left = moveTo(c, L.x, 11 + 1.2 * slot, dt);
       if (c.mode === 'walk' && left < 0.05) c.mode = 'wait';

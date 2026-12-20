@@ -9,10 +9,7 @@ export function nextGoal(state) {
   const p = state.player, st = p.stack;
   const full = st.length >= capacity(state);
   if (full) {
-    if (count(st, 'log') && state.machines.sawmill.built && !state.counters.plank.built) return LAYOUT.machines.sawmill.input;
     if (count(st, 'rawMeat') && state.machines.grill.built) return LAYOUT.machines.grill.input;
-    if (count(st, 'log') && state.machines.sawmill.built) return LAYOUT.machines.sawmill.input;
-    if (count(st, 'plank') && state.counters.plank.built) return LAYOUT.counters.plank.drop;
     if (count(st, 'cookedMeat') && state.counters.meat.built) return LAYOUT.counters.meat.drop;
     return LAYOUT.counters.log.drop;
   }
