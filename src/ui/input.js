@@ -7,6 +7,7 @@ export function createInput(surface, knobEl) {
   const keys = new Set();
 
   surface.addEventListener('pointerdown', e => {
+    if (joy) return; // ikinci parmak joystick'i devralmasın
     joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
     try { surface.setPointerCapture(e.pointerId); } catch {}
     show();

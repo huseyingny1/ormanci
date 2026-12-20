@@ -44,7 +44,7 @@ async function boot() {
 
   let last = performance.now(), saveT = 0;
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
     last = now;
     step(state, input.read(), dt, rng);
     sync.update(state, dt, now);

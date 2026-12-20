@@ -9,14 +9,14 @@ import { makeRng } from '../sim/rng.js';
 
 const ITEM_H = { log: 0.2, plank: 0.09, rawMeat: 0.15, cookedMeat: 0.17 };
 const PAD_NAMES = {
-  sawmill: 'Testere', plankCounter: 'Kalas tezgâhı', grill: 'Izgara', meatCounter: 'Et tezgâhı',
-  lumberjack: 'Oduncu', hunter: 'Avcı', cashier: 'Kasiyer', zone2: 'Derin orman',
+  saw: 'Testere', grill: 'Izgara', meatCounter: 'Et tezgâhı',
+  lumberjack: 'Oduncu', hunter: 'Avcı', cashierLog: 'Odun kasiyeri', cashierMeat: 'Et kasiyeri', zone2: 'Derin orman',
   axe: 'Balta', bag: 'Çanta', boots: 'Hız', health: 'Can',
-  'up-sawmill': 'Testere hızı', 'up-grill': 'Izgara hızı',
-  priceLog: 'Odun fiyatı', pricePlank: 'Kalas fiyatı', priceMeat: 'Et fiyatı',
+  'up-grill': 'Izgara hızı',
+  priceLog: 'Odun fiyatı', priceMeat: 'Et fiyatı',
 };
-const COUNTER_NAMES = { log: 'Odun', plank: 'Kalas', meat: 'Et' };
-const COUNTER_ITEM = { log: 'log', plank: 'plank', meat: 'cookedMeat' };
+const COUNTER_NAMES = { log: 'Odun', meat: 'Et' };
+const COUNTER_ITEM = { log: 'log', meat: 'cookedMeat' };
 const qx = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
 
 function angleLerp(a, b, k) {
@@ -68,16 +68,21 @@ function makeCharacter(assets, key, withAxe) {
     body.position.y = moving ? Math.abs(Math.sin(phase)) * 0.05 : 0;
   }
   animate(false, 0);
+  const tools = {};
   if (withAxe && bones['HandR']) {
     const hand = bones['HandR'].bone;
     root.updateMatrixWorld(true);
     const ws = hand.getWorldScale(new THREE.Vector3());
-    const axe = instance(assets.axe);
-    axe.scale.setScalar(1 / ws.x);
     const want = new THREE.Quaternion().setFromUnitVectors(AY, new THREE.Vector3(0, 0.35, 1).normalize());
-    axe.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(want));
-    axe.position.set(0, 0, 0);
-    hand.add(axe);
+    const handInv = hand.getWorldQuaternion(new THREE.Quaternion()).invert();
+    for (const key of ['axe', 'saw']) {
+      const t = instance(assets[key]);
+      t.scale.setScalar(1 / ws.x);
+      t.quaternion.copy(handInv).multiply(want);
+      t.visible = key === 'axe';
+      hand.add(t);
+      tools[key] = t;
+    }
   }
   const stack = new THREE.Group();
   stack.position.set(0, 1.05, -0.32);
@@ -85,6 +90,13 @@ function makeCharacter(assets, key, withAxe) {
   return {
     root, stack, animate,
     swing() { swing = 1; },
+    setTool(key) { for (const [k, t] of Object.entries(tools)) t.visible = k === key; },
+    dispose() {
+      root.traverse(o => {
+        if (o.isSkinnedMesh) o.skeleton.dispose();
+        if (o.isSprite) { o.material.map?.dispose(); o.material.dispose(); }
+      });
+    },
     setStack(items, assetsRef) {
       const key = items.join(',');
       if (key === stackKey) return;
@@ -191,7 +203,7 @@ export function createSync(scene, assets, seed = 1) {
     const model = instance(assets[t.id % 3 === 0 ? 'tree2' : 'tree']);
     model.rotation.y = (t.id * 1.7) % 6.28;
     const mats = [];
-    model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+    model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); mats.push(o.material); } });
     const stump = instance(assets.stump);
     g.add(model, stump);
     g.position.set(t.x, 0, t.z);
@@ -231,7 +243,6 @@ export function createSync(scene, assets, seed = 1) {
     scene.add(m);
     return m;
   };
-  const sawmill = building('sawmill', L.machines.sawmill.x, L.machines.sawmill.z - 0.6, Math.PI / 2);
   const grill = building('grill', L.machines.grill.x, L.machines.grill.z);
   const zones = [];
   const zone = (at, color, text, visibleFn) => {
@@ -240,8 +251,6 @@ export function createSync(scene, assets, seed = 1) {
     scene.add(m);
     zones.push({ m, visibleFn });
   };
-  zone(L.machines.sawmill.input, '#8a5a2c', 'ODUN', s => s.machines.sawmill.built);
-  zone(L.machines.sawmill.output, '#e2b77a', 'KALAS', s => s.machines.sawmill.built);
   zone(L.machines.grill.input, '#c8454a', 'ÇİĞ ET', s => s.machines.grill.built);
   zone(L.machines.grill.output, '#a0522d', 'PİŞMİŞ', s => s.machines.grill.built);
   const counters = {};
@@ -264,8 +273,6 @@ export function createSync(scene, assets, seed = 1) {
   }
   // Tezgâh üstündeki eşyalar tezgâh yüksekliğinde dursun.
   const machinePiles = {
-    sawmillIn: makePile(scene, assets.log, 24, gridLayout(3, 2, 0.75, 0.3, 0.22), L.machines.sawmill.input),
-    sawmillOut: makePile(scene, assets.plank, 24, gridLayout(1, 2, 0.8, 0.26, 0.1), L.machines.sawmill.output),
     grillIn: makePile(scene, assets.rawMeat, 20, gridLayout(3, 2, 0.4, 0.4, 0.16), L.machines.grill.input),
     grillOut: makePile(scene, assets.cookedMeat, 20, gridLayout(3, 2, 0.4, 0.4, 0.18), L.machines.grill.output),
   };
@@ -360,9 +367,10 @@ export function createSync(scene, assets, seed = 1) {
       const p = state.player;
       const blocks = t.z > p.z - 0.5 && t.z < p.z + 5 && Math.abs(t.x - p.x) < 2.4;
       const f = blocks ? 0.3 : 1;
-      if (Math.abs(v.fade - f) > 0.01 || v.fade !== f) {
+      if (v.fade !== f) {
         v.fade += (f - v.fade) * Math.min(1, dt * 8);
-        for (const m of v.mats) { m.opacity = v.fade; m.depthWrite = v.fade > 0.95; }
+        if (Math.abs(v.fade - f) < 0.01) v.fade = f;
+        for (const m of v.mats) { m.opacity = v.fade; m.depthWrite = v.fade === 1; m.transparent = v.fade < 1; }
       }
     }
     // Ayılar
@@ -390,7 +398,6 @@ export function createSync(scene, assets, seed = 1) {
     }
     // Binalar
     const showBuilt = (obj, on) => { if (on) { if (!obj.visible) obj.userData.pop = 0; obj.visible = true; popIn(obj, dt); } else obj.visible = false; };
-    showBuilt(sawmill, state.machines.sawmill.built);
     showBuilt(grill, state.machines.grill.built);
     for (const z of zones) z.m.visible = z.visibleFn(state);
     for (const [key, v] of Object.entries(counters)) {
@@ -401,8 +408,6 @@ export function createSync(scene, assets, seed = 1) {
       const pile = state.cashPiles.find(p => p.counter === key);
       v.coins(pile ? Math.min(6, Math.ceil(pile.amount / 15)) : 0);
     }
-    machinePiles.sawmillIn(state.machines.sawmill.built ? state.machines.sawmill.input : 0);
-    machinePiles.sawmillOut(state.machines.sawmill.built ? state.machines.sawmill.output : 0);
     machinePiles.grillIn(state.machines.grill.built ? state.machines.grill.input : 0);
     machinePiles.grillOut(state.machines.grill.built ? state.machines.grill.output : 0);
     fence.visible = !state.unlocks.zone2;
@@ -421,6 +426,7 @@ export function createSync(scene, assets, seed = 1) {
     pv.position.set(p.x, 0, p.z);
     pv.rotation.y = angleLerp(pv.rotation.y, p.dir, 1 - Math.exp(-dt * 14));
     pv.visible = p.deadT <= 0;
+    player.setTool(state.unlocks.saw ? 'saw' : 'axe');
     player.animate(pm, dt);
     player.setStack(p.stack, assets);
     // İşçiler
@@ -436,7 +442,7 @@ export function createSync(scene, assets, seed = 1) {
       v.animate(moving, dt);
       v.setStack(w.stack, assets);
     }
-    for (const [id, v] of workers) if (!seenW.has(id)) { scene.remove(v.root); workers.delete(id); }
+    for (const [id, v] of workers) if (!seenW.has(id)) { scene.remove(v.root); v.dispose(); workers.delete(id); }
     // Müşteriler
     const seenC = new Set();
     for (const c of state.customers) {
@@ -465,7 +471,7 @@ export function createSync(scene, assets, seed = 1) {
         g.fillText(`${c.want} ${COUNTER_NAMES[c.counter]}`, w / 2, h / 2 + 2);
       });
     }
-    for (const [id, v] of customers) if (!seenC.has(id)) { scene.remove(v.root); customers.delete(id); }
+    for (const [id, v] of customers) if (!seenC.has(id)) { scene.remove(v.root); v.dispose(); customers.delete(id); }
     // İpucu oku
     const goal = p.deadT <= 0 ? nextGoal(state) : null;
     const gd = goal ? Math.hypot(goal.x - p.x, goal.z - p.z) : 0;

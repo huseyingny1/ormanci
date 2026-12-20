@@ -13,7 +13,6 @@ const MODELS = {
   tree2: { file: 'tree2.json', height: 4.0 },
   stump: { file: 'stump.json', height: 0.5 },
   log: { file: 'log.json', length: 0.7 },
-  sawmill: { file: 'sawmill.json', height: 2.8 },
   grill: { file: 'grill.json', height: 1.0 },
   cookedMeat: { file: 'meat.json', length: 0.4 },
   coin: { file: 'coin.json', height: 0.45 },
@@ -38,7 +37,7 @@ const FALLBACKS = {
   tree: () => tree(0x3f8f3a), tree2: () => tree(0x2e6b3a),
   stump: () => new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.4, 8), mat(0x8a5a2c)).translateY(0.2),
   log: () => new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.7, 8), mat(0x8a5a2c)).rotateZ(Math.PI / 2),
-  sawmill: () => box(2.5, 1.6, 2, 0x8d6e4e), grill: () => box(0.8, 0.6, 0.6, 0x444444),
+  grill: () => box(0.8, 0.6, 0.6, 0x444444),
   cookedMeat: () => new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), mat(0xa0522d)),
   counter: () => box(2.2, 1.1, 1, 0xb07a44), coin: () => new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), mat(0xffcc33, { metalness: 0.6 })),
   axe: () => box(0.08, 0.7, 0.08, 0x8a5a2c), fence: () => box(2, 0.8, 0.1, 0x9c7a50),
@@ -49,7 +48,15 @@ const FALLBACKS = {
 
 // Kodla yapılan eşyalar (modeli olmayanlar).
 const BUILT = {
-  plank: () => new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.22), mat(0xe2b77a)),
+  // Elde tutulan testere: sap aşağıda, bıçak yukarı uzanır (+Y).
+  saw: () => {
+    const g = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.09), mat(0xd94f3d)); handle.position.y = 0.08;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.62, 0.17), mat(0xd7dde3, { metalness: 0.7, roughness: 0.35 })); blade.position.set(0, 0.47, 0.03);
+    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.6, 0.03), mat(0x8a9299, { metalness: 0.6 })); teeth.position.set(0, 0.47, 0.13);
+    g.add(handle, blade, teeth);
+    return g;
+  },
   // Açık tezgâh: üstündeki mallar yukarıdan görünsün.
   counter: () => {
     const g = new THREE.Group();
