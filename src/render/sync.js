@@ -10,9 +10,9 @@ import { makeRng } from '../sim/rng.js';
 const ITEM_H = { log: 0.2, plank: 0.09, rawMeat: 0.15, cookedMeat: 0.17 };
 const PAD_NAMES = {
   saw: 'Testere', grill: 'Izgara', meatCounter: 'Et tezgâhı',
-  lumberjack: 'Oduncu', hunter: 'Avcı', cashierLog: 'Odun kasiyeri', cashierMeat: 'Et kasiyeri', zone2: 'Derin orman',
+  lumberjack: 'Oduncu', hunter: 'Avcı', lumberjack2: '2. Oduncu', hunter2: '2. Avcı', cashierLog: 'Odun kasiyeri', cashierMeat: 'Et kasiyeri', zone2: 'Derin orman',
   axe: 'Balta', bag: 'Çanta', boots: 'Hız', health: 'Can',
-  'up-grill': 'Izgara hızı',
+  'up-grill': 'Izgara hızı', 'up-lumberjack': 'Oduncu gücü', 'up-hunter': 'Avcı gücü',
   priceLog: 'Odun fiyatı', priceMeat: 'Et fiyatı',
 };
 const COUNTER_NAMES = { log: 'Odun', meat: 'Et' };

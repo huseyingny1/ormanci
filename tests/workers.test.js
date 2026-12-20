@@ -32,3 +32,14 @@ test('cashier stands at its own counter register', () => {
   const r = LAYOUT.counters.log.register;
   assert.ok(Math.hypot(s.workers[0].x - r.x, s.workers[0].z - r.z) < 0.1);
 });
+
+test('upgraded lumberjack carries more and walks faster', () => {
+  const base = createState(1); base.bears = [];
+  addWorker(base, 'lumberjack', -9, -3);
+  run(base, 30);
+  const up = createState(1); up.bears = [];
+  up.upgrades.lumberjack = 4;
+  addWorker(up, 'lumberjack', -9, -3);
+  run(up, 30);
+  assert.ok(up.counters.log.stock > base.counters.log.stock, `${up.counters.log.stock} vs ${base.counters.log.stock}`);
+});

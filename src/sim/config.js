@@ -15,11 +15,11 @@ export const CONFIG = Object.freeze({
   transferInterval: 0.08,
   unlockPrices: {
     grill: 60, meatCounter: 80, cashierLog: 200, cashierMeat: 300,
-    lumberjack: 150, hunter: 250, saw: 250, zone2: 800,
+    lumberjack: 150, hunter: 250, lumberjack2: 400, hunter2: 500, saw: 250, zone2: 800,
   },
   upgrades: {
     axe: { base: 40, max: 10 }, bag: { base: 30, max: 10 }, boots: { base: 35, max: 8 }, health: { base: 50, max: 8 },
-    grill: { base: 80, max: 8 }, priceLog: { base: 50, max: 10 }, priceMeat: { base: 90, max: 10 },
+    grill: { base: 80, max: 8 }, lumberjack: { base: 120, max: 8 }, hunter: { base: 150, max: 8 }, priceLog: { base: 50, max: 10 }, priceMeat: { base: 90, max: 10 },
   },
   sawAxeLevel: 3,
   costGrowth: 1.6,

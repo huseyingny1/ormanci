@@ -33,6 +33,8 @@ const BUILDS = {
   meatCounter: s => { s.counters.meat.built = true; },
   lumberjack: (s, pad) => addWorker(s, 'lumberjack', pad.x, pad.z),
   hunter: (s, pad) => addWorker(s, 'hunter', pad.x, pad.z),
+  lumberjack2: (s, pad) => addWorker(s, 'lumberjack', pad.x, pad.z),
+  hunter2: (s, pad) => addWorker(s, 'hunter', pad.x, pad.z),
   cashierLog: (s, pad) => addWorker(s, 'cashier', pad.x, pad.z, { counter: 'log' }),
   cashierMeat: (s, pad) => addWorker(s, 'cashier', pad.x, pad.z, { counter: 'meat' }),
 };

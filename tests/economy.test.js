@@ -113,3 +113,22 @@ test('overpaid pad never gives money back', () => {
   run(s, 0.5);
   assert.ok(s.money <= 10);
 });
+
+test('a second lumberjack and hunter can be hired after the first', () => {
+  const s = createState(1);
+  s.unlocks.grill = s.machines.grill.built = true;
+  s.unlocks.meatCounter = true;
+  const shown = id => padVisible(s, pad(id));
+  assert.equal(shown('lumberjack2'), false);
+  assert.equal(shown('up-lumberjack'), false);
+  s.unlocks.lumberjack = true; s.unlocks.hunter = true;
+  assert.equal(shown('lumberjack2'), true);
+  assert.equal(shown('hunter2'), true);
+  assert.equal(shown('up-lumberjack'), true);
+  assert.equal(shown('up-hunter'), true);
+  standOn(s, 'hunter2');
+  s.money = 1000;
+  run(s, 3);
+  assert.equal(s.unlocks.hunter2, true);
+  assert.deepEqual(s.workers.map(w => w.type), ['hunter']);
+});
