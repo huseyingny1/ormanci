@@ -14,7 +14,7 @@ export const CONFIG = Object.freeze({
   counterCap: 30,
   transferInterval: 0.08,
   unlockPrices: {
-    grill: 60, meatCounter: 80, cashierLog: 100, cashierMeat: 150,
+    grill: 60, meatCounter: 80, cashierLog: 200, cashierMeat: 300,
     lumberjack: 150, hunter: 250, saw: 250, zone2: 800,
   },
   upgrades: {

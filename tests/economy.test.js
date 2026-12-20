@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createState, PADS } from '../src/sim/state.js';
-import { upgradeCost, sellPrice } from '../src/sim/economy.js';
+import { upgradeCost, sellPrice, padVisible } from '../src/sim/economy.js';
 import { run } from './helpers.js';
 
 const pad = id => PADS.find(p => p.id === id);
@@ -51,11 +51,22 @@ test('hidden pad takes no money', () => {
   assert.equal(s.money, 100);
 });
 
+test('no cashier pad is offered at the start or right after the grill', () => {
+  const s = createState(1);
+  const visible = () => PADS.filter(p => /cashier/.test(p.id) && padVisible(s, p)).length;
+  assert.equal(visible(), 0);
+  s.unlocks.grill = true;
+  assert.equal(visible(), 0);
+  s.unlocks.meatCounter = true;
+  assert.equal(visible(), 1);
+});
+
 test('hiring the log cashier adds a cashier for the log counter', () => {
   const s = createState(1);
   s.unlocks.grill = s.machines.grill.built = true;
+  s.unlocks.meatCounter = s.counters.meat.built = true;
   standOn(s, 'cashierLog');
-  s.money = 100;
+  s.money = 200;
   run(s, 2);
   assert.equal(s.unlocks.cashierLog, true);
   assert.equal(s.workers.length, 1);
