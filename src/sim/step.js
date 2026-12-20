@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { updateCombat } from './combat.js';
 import { speed, updatePads } from './economy.js';
+import { updateProduction } from './production.js';
 
 function movePlayer(state, input, dt) {
   const p = state.player;
@@ -25,4 +26,5 @@ export function step(state, input, dt, rng) {
   const moving = movePlayer(state, input, dt);
   updateCombat(state, dt, rng, moving);
   updatePads(state, dt);
+  updateProduction(state, dt, rng);
 }
